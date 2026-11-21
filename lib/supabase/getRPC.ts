@@ -1,5 +1,3 @@
-"use client";
-
 import { createSupabaseClient } from "./client";
 
 export type FilterRange = "day" | "week" | "month";

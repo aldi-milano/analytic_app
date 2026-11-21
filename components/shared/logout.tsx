@@ -1,6 +1,5 @@
 "use  client";
 
-import { logout } from "@/app/actions/auth";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -12,17 +11,30 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { Button } from "@/components/ui/button";
 import { LogOut } from "lucide-react";
-import { useTransition } from "react";
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { logOut } from "@/lib/services/auth";
 
 export function AlertLogout() {
   const [isPending, startTransition] = useTransition();
+  const [isLoading, setIsLoading] = useState(false);
+  const router = useRouter();
 
   const handleLogout = () => {
+    setIsLoading(true);
+
     // Membungkus eksekusi server action agar UI tidak freeze
     startTransition(async () => {
-      await logout();
+      try {
+        await logOut();
+        router.push("/login");
+        router.refresh();
+      } catch (err) {
+        alert(err);
+      } finally {
+        setIsLoading(false);
+      }
     });
   };
 
@@ -42,8 +54,8 @@ export function AlertLogout() {
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Batal</AlertDialogCancel>
-          <AlertDialogAction onClick={handleLogout} disabled={isPending}>
-            {isPending ? "Memproses..." : "Lanjutkan"}
+          <AlertDialogAction onClick={handleLogout} disabled={isLoading}>
+            {isLoading ? "Memproses..." : "Lanjutkan"}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

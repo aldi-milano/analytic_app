@@ -20,26 +20,26 @@ import { Input } from "@/components/ui/input";
 import { loginUser } from "@/lib/services/auth";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { login } from "@/app/actions/auth";
 
 export function LoginForm({
   className,
   ...props
 }: React.ComponentProps<"div">) {
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const router = useRouter();
 
-  const handleLogin = async (e: React.FormEvent) => {
+  const handleLogin = async (e: React.SubmitEvent) => {
     e.preventDefault();
     setError(null);
     setIsLoading(true);
 
     try {
       await loginUser(email, password);
-      await login();
+      router.push("/dashboard");
+      router.refresh();
     } catch (err: any) {
       setError(err.message);
     } finally {
@@ -99,7 +99,10 @@ export function LoginForm({
             <div className="mt-4">
               <FieldDescription className="text-center block text-sm text-muted-foreground">
                 Belum punya akun?{" "}
-                <a href="#" className="text-sm font-semibold hover:underline">
+                <a
+                  href={"/register"}
+                  className="text-sm font-semibold hover:underline"
+                >
                   Daftar
                 </a>
               </FieldDescription>

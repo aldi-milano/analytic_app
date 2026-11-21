@@ -8,9 +8,35 @@ export async function loginUser(email: string, password: string) {
     password,
   });
 
-  if (error) {
-    throw new Error("Email atau password salah");
-  }
+  if (error) throw new Error("Email atau password salah");
+
+  return data;
+}
+
+export async function logOut() {
+  const { error } = await supabase.auth.signOut();
+
+  if (error) throw new Error("Logout gagal, Coba lagi.");
+}
+
+export async function registerUser(
+  email: string,
+  password: string,
+  full_name: string,
+  company_name: string,
+) {
+  const { data, error } = await supabase.auth.signUp({
+    email,
+    password,
+    options: {
+      data: {
+        full_name,
+        company_name,
+      },
+    },
+  });
+
+  if (error) throw new Error("Email atau password salah");
 
   return data;
 }

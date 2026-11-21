@@ -29,12 +29,10 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    // <AuthGuard>
     <>
       <MobileHeader />
       <div className="flex-1 overflow-x-hidden pb-20">{children}</div>
       <MobileNav />
     </>
-    // {/* </AuthGuard> */}
   );
 }
