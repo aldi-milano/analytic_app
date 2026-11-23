@@ -18,6 +18,8 @@ import { registerUser } from "@/lib/services/auth";
 import { Input } from "@/components/ui/input";
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useMutation } from "@tanstack/react-query";
+import { getErrorMessage } from "@/lib/utils";
 
 export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
   const [email, setEmail] = useState("");
@@ -29,28 +31,40 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
 
-  const validatePassword = () => {
-    if (password === confirmPassword && password.length >= 8) {
-      return true;
-    } else {
-      return alert("Password harus sama, dan minimal 8 karakter.");
-    }
+  const getPasswordError = (): string | null => {
+    if (password.length < 8) return "Password minimal 8 karakter.";
+    if (password !== confirmPassword) return "Konfirmasi password tidak cocok";
+    return null;
   };
 
-  const handleRegister = async (e: React.SubmitEvent) => {
-    e.preventDefault();
-    validatePassword();
-    setIsLoading(true);
-    setError(null);
-    try {
-      await registerUser(email, password, name, company);
+  const mutation = useMutation({
+    mutationFn: registerUser,
+    onSuccess: () => {
+      setError(null);
       router.push("/dashboard");
       router.refresh();
-    } catch (err: any) {
-      setError(err.message);
-    } finally {
-      setIsLoading(false);
+    },
+    onError: (err: unknown) => {
+      const message = getErrorMessage(err);
+      setError(message);
+    },
+  });
+
+  const handleSubmit = (e: React.SubmitEvent) => {
+    e.preventDefault();
+    if (mutation.isPending) return;
+    const getPassError = getPasswordError();
+    if (getPassError) {
+      setError(getPassError);
+      return;
     }
+    setError(null);
+    mutation.mutate({
+      email: email.trim(),
+      password,
+      full_name: name.trim(),
+      company_name: company.trim(),
+    });
   };
 
   return (
@@ -60,7 +74,7 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
         <CardDescription>Masukkan informasi untuk membuat akun</CardDescription>
       </CardHeader>
       <CardContent>
-        <form onSubmit={handleRegister}>
+        <form onSubmit={handleSubmit}>
           <FieldGroup>
             <Field>
               <FieldLabel htmlFor="name">Nama Lengkap</FieldLabel>
@@ -131,8 +145,8 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
             <FieldGroup>
               <Field>
                 <div className="mb-6 flex flex-col gap-2">
-                  <Button type="submit" disabled={isLoading}>
-                    Buat Akun
+                  <Button type="submit" disabled={mutation.isPending}>
+                    {mutation.isPending ? "Mendaftarkan" : "Buat Akun"}
                   </Button>
                 </div>
                 <FieldDescription className="px-6 text-center">

@@ -82,3 +82,13 @@ export async function GetRevenue(): Promise<TypeRevenue[]> {
 
   return data as TypeRevenue[];
 }
+
+/* --------------------------------- Tes RLS -------------------------------- */
+
+export async function GetProfilesCompany() {
+  const { data, error } = await supabase.from("profiles").select("*");
+
+  if (error) throw new Error(error.message);
+
+  return data;
+}

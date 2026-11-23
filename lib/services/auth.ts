@@ -1,3 +1,4 @@
+import { useMutation } from "@tanstack/react-query";
 import { createSupabaseClient } from "../supabase/client";
 
 const supabase = createSupabaseClient();
@@ -19,24 +20,26 @@ export async function logOut() {
   if (error) throw new Error("Logout gagal, Coba lagi.");
 }
 
-export async function registerUser(
-  email: string,
-  password: string,
-  full_name: string,
-  company_name: string,
-) {
+interface RegisterTypeData {
+  email: string;
+  password: string;
+  full_name: string;
+  company_name: string;
+}
+
+export async function registerUser(payload: RegisterTypeData) {
   const { data, error } = await supabase.auth.signUp({
-    email,
-    password,
+    email: payload.email,
+    password: payload.password,
     options: {
       data: {
-        full_name,
-        company_name,
+        full_name: payload.full_name,
+        company_name: payload.company_name,
       },
     },
   });
 
-  if (error) throw new Error("Email atau password salah");
+  if (error) throw error;
 
   return data;
 }

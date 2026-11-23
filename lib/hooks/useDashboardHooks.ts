@@ -9,6 +9,7 @@ import {
   GetWaktuTransaksi,
   GetRevenue,
   TypeRevenue,
+  GetProfilesCompany,
 } from "../supabase/getRPC";
 
 export interface TopBarang {
@@ -34,6 +35,15 @@ const DEFAULT_METRIC_DATA: MetricData = {
   total_transaksi_penjualan: 0,
   top_5_barang: [], // <-- Default array kosong
 };
+
+export function useProfilesCompanies() {
+  const { data, error } = useQuery({
+    queryKey: ["profile"],
+    queryFn: GetProfilesCompany,
+  });
+
+  return { data: data, error: error };
+}
 
 export function useDashboardMetrics() {
   const searchParams = useSearchParams();

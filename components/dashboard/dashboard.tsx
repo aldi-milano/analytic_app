@@ -1,7 +1,10 @@
 "use client";
 
 import { MetricCardGrid } from "./metricCardGrid";
-import { useDashboardMetrics } from "@/lib/hooks/useDashboardHooks";
+import {
+  useDashboardMetrics,
+  useProfilesCompanies,
+} from "@/lib/hooks/useDashboardHooks";
 import { LoaderIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ProductsWrapper } from "./productsWrapper";
