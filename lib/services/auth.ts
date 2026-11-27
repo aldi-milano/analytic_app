@@ -1,4 +1,3 @@
-import { useMutation } from "@tanstack/react-query";
 import { createSupabaseClient } from "../supabase/client";
 
 const supabase = createSupabaseClient();

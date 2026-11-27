@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import Dashboard from "../../components/dashboard/dashboard";
+import Dashboard from "@/components/dashboard/dashboard";
 import { CardGridSkeleton } from "@/components/shared/skeletonCardGrid";
 
 export default function DashboardPage() {
