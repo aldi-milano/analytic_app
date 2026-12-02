@@ -2,9 +2,8 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Providers from "./providers";
-import { MobileHeader } from "@/components/shared/mobile_header";
-import { MobileNav } from "@/components/shared/mobile_nav";
 import { ReactNode } from "react";
+import { Toaster } from "@/components/ui/sonner";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -29,7 +28,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     >
       <body className="bg-slate-200 min-h-screen w-full flex justify-center items-center">
         <div className="w-full max-w-md min-h-screen bg-slate-50 text-slate-900 shadow-lg relative flex flex-col">
-          <Providers>{children}</Providers>
+          <Providers>
+            {children}
+            <Toaster position="top-center" richColors theme="light" />
+          </Providers>
         </div>
       </body>
     </html>

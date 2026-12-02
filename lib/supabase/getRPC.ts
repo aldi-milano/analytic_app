@@ -1,40 +1,70 @@
 import { createSupabaseClient } from "./client";
+import {
+  TransactionListSchema,
+  TransactionList,
+} from "@/app/schemas/transaction.schemas";
+import {
+  WaktuTransaksiSchema,
+  WaktuTransaksi,
+} from "@/app/schemas/waktu.transaksi";
+import { StokSchema, Stok } from "@/app/schemas/stok.schemas";
+import {
+  DashboardDataSchema,
+  dashboardSchema,
+} from "@/app/schemas/dashboard.schemas";
 
 export type FilterRange = "day" | "week" | "month";
 const supabase = createSupabaseClient();
 
 /* -------------------------- GET METRIC CARD DATA -------------------------- */
 
-export async function fetchMetric(range: FilterRange = "day") {
+export async function fetchMetric(
+  range: FilterRange = "day",
+): Promise<DashboardDataSchema> {
   const { data, error } = await supabase.rpc("get_db_summary", {
     filter_range: range,
   });
-  if (error) {
-    return { data: null, error: error.message };
+
+  if (error) throw new Error(error.message);
+
+  const parsed = dashboardSchema.safeParse(data);
+  if (!parsed.success) {
+    throw new Error(parsed.error.message);
   }
-  return { data, error: null };
+
+  return parsed.data;
 }
 
 /* -------------------------- GET HISTORI TRANSAKSI ------------------------- */
 
-export async function fetchTransaction(range: FilterRange = "day") {
+export async function fetchTransaction(
+  range: FilterRange = "day",
+): Promise<TransactionList> {
   const { data, error } = await supabase.rpc("get_transaction_history", {
     period_filter: range,
   });
-  if (error) {
-    throw new Error(error.message);
+
+  if (error) throw new Error(error.message);
+
+  const parsed = TransactionListSchema.safeParse(data);
+  if (!parsed.success) {
+    throw new Error(parsed.error.message);
   }
-  return { data, error: null };
+  return parsed.data;
 }
 
 /* ----------------------------- GET STOK BARANG ---------------------------- */
 
-export async function getStok() {
+export async function getStok(): Promise<Stok> {
   const { data, error } = await supabase.rpc("get_stok");
   if (error) {
     throw new Error(error.message);
   }
-  return { data, error: null };
+  const parsed = StokSchema.safeParse(data);
+  if (!parsed.success) {
+    throw new Error(parsed.error.message);
+  }
+  return parsed.data;
 }
 
 /* ----------------------------- CHARTS SECTION ----------------------------- */
@@ -58,13 +88,14 @@ export async function GetProfitByCategory(): Promise<CategoryProfit[]> {
 
 /* ------------------------ WAKTU TRANSAKSI TERPADAT ------------------------ */
 
-export async function GetWaktuTransaksi() {
+export async function GetWaktuTransaksi(): Promise<WaktuTransaksi> {
   const { data, error } = await supabase.rpc("waktutransaksi");
-  if (error) {
-    throw new Error(error.message);
-  }
+  if (error) throw new Error(error.message);
 
-  return { data, error: null };
+  const parsed = WaktuTransaksiSchema.safeParse(data);
+  if (!parsed.success) throw new Error(parsed.error.message);
+
+  return parsed.data;
 }
 
 /* ------------------------------ DATA REVENUE ------------------------------ */
@@ -81,14 +112,4 @@ export async function GetRevenue(): Promise<TypeRevenue[]> {
   }
 
   return data as TypeRevenue[];
-}
-
-/* --------------------------------- Tes RLS -------------------------------- */
-
-export async function GetProfilesCompany() {
-  const { data, error } = await supabase.from("profiles").select("*");
-
-  if (error) throw new Error(error.message);
-
-  return data;
 }

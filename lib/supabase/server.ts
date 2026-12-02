@@ -1,10 +1,11 @@
+import { Database } from "@/types/database.types";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 
 export async function createSupabaseServer() {
   const cookieStore = await cookies();
 
-  return createServerClient(
+  return createServerClient<Database>(
     process.env.NEXT_PUBLIC_SUPABASE_PROJECT_ID!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {

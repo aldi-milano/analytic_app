@@ -14,12 +14,13 @@ import {
   FieldGroup,
   FieldLabel,
 } from "@/components/ui/field";
-import { registerUser } from "@/lib/services/auth";
+import { signUpAction } from "@/app/actions/auth";
 import { Input } from "@/components/ui/input";
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useMutation } from "@tanstack/react-query";
 import { getErrorMessage } from "@/lib/utils";
+import { toast } from "sonner";
 
 export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
   const [email, setEmail] = useState("");
@@ -38,7 +39,7 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
   };
 
   const mutation = useMutation({
-    mutationFn: registerUser,
+    mutationFn: signUpAction,
     onSuccess: () => {
       setError(null);
       router.push("/dashboard");
@@ -55,7 +56,7 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
     if (mutation.isPending) return;
     const getPassError = getPasswordError();
     if (getPassError) {
-      setError(getPassError);
+      toast.error(getPassError);
       return;
     }
     setError(null);

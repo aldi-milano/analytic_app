@@ -46,3 +46,13 @@ const getFriendlyErrorMessage = (err: unknown): string => {
   // Fallback jika yang dilempar di blok catch bukan object Error
   return "Terjadi gangguan sistem yang tidak terduga. Silakan coba beberapa saat lagi.";
 };
+
+export function formatTitleCase(text?: string | null) {
+  if (!text) return "";
+  return text
+    .trim()
+    .toLowerCase()
+    .split(/\s+/)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
+}

@@ -1,23 +1,20 @@
 "use client";
 
 import { MetricCardGrid } from "./metricCardGrid";
-import {
-  useDashboardMetrics,
-  useProfilesCompanies,
-} from "@/lib/hooks/useDashboardHooks";
-import { LoaderIcon } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { useDashboardMetrics } from "@/lib/hooks/useDashboardHooks";
 import { ProductsWrapper } from "./productsWrapper";
 import { LineSeparator } from "../shared/separator";
 import { CarouselCharts } from "../charts/carouselCharts";
 import { CardGridSkeleton } from "../shared/skeletonCardGrid";
 
 export default function Dashboard() {
-  const { data, isLoading } = useDashboardMetrics();
+  const { data, isLoading, isError } = useDashboardMetrics();
 
-  if (isLoading) {
-    return <CardGridSkeleton />;
-  }
+  if (isLoading) return <CardGridSkeleton />;
+
+  if (isError || !data)
+    return <div>Error occurred while fetching dashboard metrics.</div>;
+
   return (
     <div className="pb-5">
       <MetricCardGrid

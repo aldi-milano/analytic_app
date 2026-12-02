@@ -7,11 +7,21 @@ import { ReactNode, Suspense } from "react";
 import { LoaderIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
+export type UserProfile = NonNullable<
+  Awaited<ReturnType<typeof getCurrentProfile>>
+>;
+
 async function AuthGuard({ children }: { children: ReactNode }) {
   await connection();
   const currentProfile = await getCurrentProfile();
   if (!currentProfile) redirect("/login");
-  return <>{children}</>;
+  return (
+    <>
+      <MobileHeader user={currentProfile} />
+      {children}
+      <MobileNav user={currentProfile} />
+    </>
+  );
 }
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
@@ -24,9 +34,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
       }
     >
       <AuthGuard>
-        <MobileHeader />
         <div className="flex-1 overflow-x-hidden pb-20">{children}</div>
-        <MobileNav />
       </AuthGuard>
     </Suspense>
   );

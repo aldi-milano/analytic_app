@@ -10,6 +10,7 @@ import { Field, FieldLabel } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ClockSkeleton } from "@/components/shared/skeletonClock";
+import { toast } from "sonner";
 
 export default function FormTransaksi() {
   const queryClient = useQueryClient();
@@ -69,7 +70,7 @@ export default function FormTransaksi() {
 
   const handleAddKeTabel = () => {
     if (!idProduk || !namaProduk || qty < 1 || hargaAcuan === 0)
-      return alert("Data barang / harga tidak valid!");
+      return toast.warning("Produk dan harga tidak valid");
 
     if (tipeTransaksi === "penjualan") {
       // Cari data barang saat ini dari stokData
@@ -79,12 +80,14 @@ export default function FormTransaksi() {
 
       // Ganti '.stok' dengan nama field stok yang ada di database/API kamu (misal: .qty, .jumlah_stok)
       if (selectedItem && selectedItem.stok_akhir === 0) {
-        return alert("Stok barang kosong! Tidak bisa melakukan penjualan.");
+        return toast.warning(
+          "Stok barang kosong! Tidak bisa melakukan penjualan.",
+        );
       }
 
       // (Opsional) Validasi jika qty yang diketik melebihi sisa stok
       if (selectedItem && qty > selectedItem.stok_akhir) {
-        return alert(
+        return toast.warning(
           `Stok tidak mencukupi! Sisa stok hanya: ${selectedItem.stok_akhir}`,
         );
       }
@@ -116,7 +119,7 @@ export default function FormTransaksi() {
       return res;
     },
     onSuccess: () => {
-      alert("Transaksi Berhasil Disimpan!");
+      toast.success("Transaksi Berhasil Disimpan!");
       clearCart();
       queryClient.invalidateQueries({ queryKey: ["items"] });
     },

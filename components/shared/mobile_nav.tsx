@@ -10,8 +10,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AlertLogout } from "./logout";
 import { ShoppingCart } from "lucide-react";
+import { UserProfile } from "@/app/(dashboard)/layout";
 
-export function MobileNav() {
+export function MobileNav({ user }: { user: UserProfile }) {
   const pathName = usePathname();
 
   return (

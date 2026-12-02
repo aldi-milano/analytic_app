@@ -1,11 +1,13 @@
-import { Store, Bell } from "lucide-react";
+import { Store } from "lucide-react";
 import LiveClock from "@/components/dashboard/clock";
 import { DropdownFilter } from "../dashboard/dropdown";
 import { Suspense } from "react";
 import { DropDownSkeleton } from "./skeletonDropDown";
 import { SheetNotification } from "./sheet";
+import { UserProfile } from "@/app/(dashboard)/layout";
+import { formatTitleCase } from "@/lib/utils";
 
-export function MobileHeader() {
+export function MobileHeader({ user }: { user: UserProfile }) {
   return (
     <header className="sticky top-0 z-30 flex flex-col gap-2 p-4 pb-2 border-b bg-slate-50 px-4 py-3">
       <div className="flex items-center justify-between w-full">
@@ -14,18 +16,16 @@ export function MobileHeader() {
             <Store className="h-5 w-5" />
           </div>
           <div>
-            <h1 className="text-sm font-bold leading-none">Toko Sauyunan</h1>
+            <h1 className="text-sm font-bold leading-none">
+              {formatTitleCase(user.profile.companies.name) || "Toko Saya"}
+            </h1>
             <span className="text-[11px] text-muted-foreground">
-              Kasir: Budi (Shift Pagi)
+              {formatTitleCase(user.profile.role)}:{" "}
+              {formatTitleCase(user.profile.full_name)}
             </span>
           </div>
         </div>
-        {/* <div
-          className="relative rounded-full p-2 hover:bg-slate-100"
-          aria-label="Notifikasi"
-        > */}
         <SheetNotification />
-        {/* </div> */}
       </div>
       <div className="flex items-center justify-between w-full">
         <Suspense fallback={<DropDownSkeleton />}>

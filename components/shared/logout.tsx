@@ -14,7 +14,9 @@ import {
 import { LogOut } from "lucide-react";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { logOut } from "@/lib/services/auth";
+// import { logOut } from "@/lib/services/auth";
+import { signOutAction } from "@/app/actions/auth";
+import { toast } from "sonner";
 
 export function AlertLogout() {
   const [isPending, startTransition] = useTransition();
@@ -27,11 +29,12 @@ export function AlertLogout() {
     // Membungkus eksekusi server action agar UI tidak freeze
     startTransition(async () => {
       try {
-        await logOut();
+        // await logOut();
+        await signOutAction();
         router.push("/login");
         router.refresh();
-      } catch (err) {
-        alert(err);
+      } catch (err: any) {
+        toast.error(err);
       } finally {
         setIsLoading(false);
       }
